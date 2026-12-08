@@ -104,7 +104,7 @@ def calculate_real_timestamp(retrieval: datetime.datetime, fixhour: bool = True)
 
     month = retrieval.strftime("%b")
     year = retrieval.year
-    return f"Day #{daycount} " f"{HH}:{MM}{ampm} " f"{day}{ext} {month} {year}"
+    return f"Day #{daycount} {HH}:{MM}{ampm} {day}{ext} {month} {year}"
 
 
 class SimplePlanet(BaseApiModel):
@@ -471,7 +471,6 @@ class Batch:
         elif ctype in ["time marches on"]:
             for event in planet_data.daycount:
                 if event.mode == EventModes.NEW:
-
                     value: GlobalEvent = event.value
 
                     # Get number of days between retrieval and
@@ -1258,9 +1257,7 @@ class Embeds:
             if evt.effectIds:
                 alleffects = ""
                 for value in evt.effectIds:
-                    effect = build_planet_effect(
-                        currstat.statics.effectstatic, value
-                    )
+                    effect = build_planet_effect(currstat.statics.effectstatic, value)
                     alleffects += str(effect.name) + "\n"
                 emb.add_field(name="Effects", value=alleffects[:1024], inline=False)
 
@@ -1645,7 +1642,6 @@ class Embeds:
 
     @staticmethod
     def timeEmbed(campaign: WarStatus, name: str, mode="started") -> discord.Embed:
-
         # campaign.time is in seconds
         total_seconds = int(campaign.time)
 
@@ -2167,7 +2163,6 @@ class HelldiversAutoLog(commands.Cog, TC_Cog_Mixin):
                     value, "started", moid=tag, currstat=self.apistatus
                 )
             elif place == "news":
-
                 targetid = item.value.published * item.value.id
                 if item.value.message:
                     stored = self.dispatchesids.get(targetid, "")
@@ -2392,7 +2387,6 @@ class HelldiversAutoLog(commands.Cog, TC_Cog_Mixin):
                         currstat=self.apistatus,
                     )
             elif place == "news":
-
                 targetid = info.published * info.id
                 edit = False
                 if info.message:
@@ -2500,7 +2494,6 @@ class HelldiversAutoLog(commands.Cog, TC_Cog_Mixin):
     @commands.is_owner()
     @commands.command(name="wartime")
     async def TimeMarchesOn(self, ctx: commands.Context):
-
         wartime = self.apistatus.warall.status
         embed = Embeds.timeEmbed(wartime, "started", mode=f"added")
         await ctx.send(embed=embed)
@@ -2508,7 +2501,6 @@ class HelldiversAutoLog(commands.Cog, TC_Cog_Mixin):
     @commands.is_owner()
     @commands.command(name="planeteffectcache")
     async def GetPlanetCache(self, ctx: commands.Context):
-
         cache = self.apistatus.last_effect_cache
 
         json_data = json.dumps(
@@ -2600,7 +2592,6 @@ class HelldiversAutoLog(commands.Cog, TC_Cog_Mixin):
         catch = 0
 
         def get_from_json(index):
-
             pval = planets_data_json.get(str(index), None)
             name = sector = "NA"
             if pval:
@@ -2745,8 +2736,6 @@ class HelldiversAutoLog(commands.Cog, TC_Cog_Mixin):
             newtext = f"Assault Division: {en} {uvar} {mode} {pn} ({date})"
             await ctx.send(newtext)
 
-
-
     @commands.is_owner()
     @commands.command(name="searchlog_planeteffect")
     async def LogSearchEvt(
@@ -2819,7 +2808,6 @@ class HelldiversAutoLog(commands.Cog, TC_Cog_Mixin):
         catch = 0
 
         def get_from_json(index):
-
             pval = planets_data_json.get(str(index), None)
             name = sector = "NA"
             if pval:
@@ -2859,7 +2847,6 @@ class HelldiversAutoLog(commands.Cog, TC_Cog_Mixin):
                 if "is unknown" not in text:
                     continue
                 if "Effect" in text:
-                    
                     if "Effect added" in text:
                         mode = "deploys to"
                     if "Effect removed" in text:
@@ -2890,7 +2877,7 @@ class HelldiversAutoLog(commands.Cog, TC_Cog_Mixin):
                 if planet_match:
                     planet_id = int(planet_match.group(1))
 
-                gui.gprint(effect_id,place_id,planet_id)
+                gui.gprint(effect_id, place_id, planet_id)
                 if effect_id is None or place_id is None or planet_id is None:
                     continue
 
@@ -2898,13 +2885,11 @@ class HelldiversAutoLog(commands.Cog, TC_Cog_Mixin):
 
                 currstat = self.apistatus
                 if not currstat:
-                    
                     gui.gprint("NO STAT")
                     continue
 
                 effect = build_planet_effect(
-                    currstat.statics.effectstatic,
-                    int(effect_id)
+                    currstat.statics.effectstatic, int(effect_id)
                 )
                 gui.gprint(currstat.statics.effectstatic)
 
@@ -2930,16 +2915,17 @@ class HelldiversAutoLog(commands.Cog, TC_Cog_Mixin):
                 target_embed = updated_embeds[embed_index]
 
                 existing_fields = {f.name for f in target_embed.fields}
-
+                await ctx.send(
+                    f"Processing embed for place {message.jump_url}: Found {effect_names[0][1]} "
+                )
                 if effect_names and effect_names[0][1] not in existing_fields:
                     target_embed.add_field(
-                        name= effect_names[0][1],
+                        name=effect_names[0][1],
                         value="\n".join(n for _, n in effect_names)[:1024],
                         inline=False,
                     )
-                    
-                    gui.gprint(f"Updated embeds in {message.jump_url}")
 
+                    gui.gprint(f"Updated embeds in {message.jump_url}")
 
                 if planet_names and "Planets" not in existing_fields:
                     target_embed.add_field(
@@ -2958,14 +2944,11 @@ class HelldiversAutoLog(commands.Cog, TC_Cog_Mixin):
                                 planet_id,
                                 pn,
                                 place_id,
-                                
                                 date,
                             )
                         )
 
                 modified = True
-
-                
 
             if modified:
                 try:
@@ -2985,7 +2968,7 @@ class HelldiversAutoLog(commands.Cog, TC_Cog_Mixin):
         # Sort oldest to newest
         matches.sort(key=lambda item: parse_date(item[-1]))
         for m in matches:
-            eid, effect, mode, pid, pn, place_id,date = m
+            eid, effect, mode, pid, pn, place_id, date = m
 
             add = "leaves" not in mode
 
@@ -2998,22 +2981,143 @@ class HelldiversAutoLog(commands.Cog, TC_Cog_Mixin):
             # )
             if "Enemies" in effect.name:
                 newtext = (
-                    f"Assault Division: {effect.name} {place_id} "
-                    f"{mode} {pn} ({date}) "
+                    f"Assault Division: {effect.name} {place_id} {mode} {pn} ({date}) "
                 )
             else:
-                if mode=="deploys to":
-                    newtext = (
-                        f"{pn} is established as a {effect.name} POI "
-                        f"({date}) "
-                    )
+                if mode == "deploys to":
+                    newtext = f"{pn} is established as a {effect.name} POI ({date}) "
                 else:
-                     newtext = (
-                        f"{pn} is no longer marked as a {effect.name} POI "
-                        f"({date}) "
+                    newtext = (
+                        f"{pn} is no longer marked as a {effect.name} POI ({date}) "
                     )
 
             await ctx.send(newtext)
+
+    @commands.is_owner()
+    @commands.command(name="export_howl")
+    async def export_howl(
+        self,
+        ctx: commands.Context,
+        start_url: str,
+        include_embeds: bool = True,
+    ):
+        """Export every message AFTER start_url as JSON for howl_compose.py.
+        The start message must be in an autolog channel of its own server.
+        Usage: !export_howl <message url> [include_embeds]"""
+
+        SAVE_PATH = "./saveData/howl_export.json"
+        MAX_UPLOAD_BYTES = 8 * 1024 * 1024  # Discord's default attachment limit
+        ONLY_AUTOLOG_POSTS = True  # skip anything not posted by the autolog webhooks
+
+        start_message = await urltomessage(link=start_url, bot=self.bot)
+        if start_message is None:
+            await ctx.send("Could not resolve that message URL.")
+            return
+
+        channel = start_message.channel
+        guild = getattr(channel, "guild", None)
+        if guild is None:
+            await ctx.send("That message is not in a server channel.")
+            return
+
+        # Which channels in the START MESSAGE'S server are autolog channels?
+        hook_urls = [AssetLookup.get_asset("loghook", "urls")]
+        hook_urls += ServerHDProfile.get_entries_with_webhook()
+
+        autolog_channels: Dict[int, set] = {}  # channel_id -> {webhook_id, ...}
+        for url in hook_urls:
+            if not url:
+                continue
+            try:
+                # fetch() asks Discord which guild/channel this webhook posts into.
+                hook = await discord.Webhook.from_url(url, client=self.bot).fetch()
+            except (discord.HTTPException, ValueError) as exc:
+                gui.gprint(f"Skipping autolog webhook that could not be fetched: {exc}")
+                continue
+            if hook.guild_id == guild.id and hook.channel_id:
+                autolog_channels.setdefault(hook.channel_id, set()).add(hook.id)
+
+        if channel.id not in autolog_channels:
+            if autolog_channels:
+                listed = ", ".join(f"<#{cid}>" for cid in autolog_channels)
+                await ctx.send(
+                    f"{channel.mention} is not an autolog channel for **{guild.name}**. "
+                    f"Its autolog channel(s): {listed}"
+                )
+            else:
+                await ctx.send(f"**{guild.name}** has no autolog channel set up.")
+            return
+
+        autolog_hook_ids = autolog_channels[channel.id]
+
+        status = await ctx.send(
+            f"Scanning {channel.mention} ({guild.name}) after {start_message.jump_url} ..."
+        )
+
+        exported: List[Dict[str, Any]] = []
+        async for message in channel.history(
+            limit=None,
+            after=start_message,  # exclusive: the start message itself is skipped
+            oldest_first=True,
+        ):
+            if ONLY_AUTOLOG_POSTS and message.webhook_id not in autolog_hook_ids:
+                continue
+            if not message.content and not message.embeds:
+                continue
+
+            exported.append(
+                {
+                    "id": str(message.id),
+                    # howl_compose reads "timestamp" (ISO 8601, UTC) as the event time
+                    # unless the line carries its own "(10:20am UTC 12th Aug 2026)" stamp.
+                    "timestamp": message.created_at.astimezone(
+                        datetime.timezone.utc
+                    ).isoformat(),
+                    "author": message.author.display_name,
+                    "webhook_id": str(message.webhook_id)
+                    if message.webhook_id
+                    else None,
+                    "jump_url": message.jump_url,
+                    "content": message.content or "",
+                    # embed.to_dict() gives title / description / fields[name,value],
+                    # which is exactly what howl_compose.message_lines() walks.
+                    "embeds": [e.to_dict() for e in message.embeds]
+                    if include_embeds
+                    else [],
+                }
+            )
+
+            if len(exported) % 500 == 0:
+                await status.edit(
+                    content=f"Scanning {channel.mention} ... {len(exported)} messages so far"
+                )
+
+        if not exported:
+            await status.edit(content="No autolog messages found after that one.")
+            return
+
+        json_data = json.dumps(
+            {"messages": exported}, indent=2, ensure_ascii=False, default=str
+        )
+
+        os.makedirs(os.path.dirname(SAVE_PATH), exist_ok=True)
+        with open(SAVE_PATH, "w", encoding="utf-8") as fh:
+            fh.write(json_data)
+
+        first = exported[0]["timestamp"]
+        last = exported[-1]["timestamp"]
+        summary = f"Exported {len(exported)} messages ({first} → {last}). Saved to `{SAVE_PATH}`."
+
+        payload = json_data.encode("utf-8")
+        if len(payload) <= MAX_UPLOAD_BYTES:
+            await status.edit(content=summary)
+            await ctx.send(
+                file=discord.File(io.BytesIO(payload), filename="howl_export.json")
+            )
+        else:
+            await status.edit(
+                content=summary + " Too large to upload; grab it from disk."
+            )
 
     @commands.is_owner()
     @commands.command(name="get_last_recorded_positions")
